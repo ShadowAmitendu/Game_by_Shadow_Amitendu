@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="primary">#2D3436</color>
+    <color name="primary_dark">#000000</color>
+    <color name="accent_red">#FF1744</color>
+    <color name="accent_blue">#2979FF</color>
+    <color name="bg_main">#F8F9FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_main">#2D3436</color>
+    <color name="text_secondary">#636E72</color>
+
     <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#8c7b75</color>
-    <color name="teal_200">#48CFCB</color>
-    <color name="teal_700">#229799</color>
+    <color name="purple_500">#6200EE</color>
+    <color name="purple_700">#3700B3</color>
+    <color name="teal_200">#03DAC5</color>
+    <color name="teal_700">#018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="bg_brown">#F5F5F5</color>

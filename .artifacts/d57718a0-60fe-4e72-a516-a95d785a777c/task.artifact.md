@@ -1,0 +1,11 @@
+- [x] Fix Layout Fidelity and Rendering Issues
+    - [x] Align SDK versions in `app/build.gradle` (compileSdk 35, targetSdk 34)
+    - [x] Fix constraints and styles in `activity_settings.xml`
+    - [x] Fix constraints in `game_display.xml`
+- [x] Update App Icon to a Simple Version
+    - [x] Update `ic_launcher_background.xml` color (Gradient BG)
+    - [x] Simplify `ic_launcher_foreground.xml` vector graphic (Dark Foreground)
+    - [ ] Fix adaptive icon references (Change @mipmap to @drawable)
+- [x] Verify changes
+    - [x] Build project
+    - [x] Verify layouts in editor (Build successful)

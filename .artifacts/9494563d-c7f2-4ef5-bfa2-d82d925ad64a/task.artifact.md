@@ -1,0 +1,11 @@
+- [x] P2P UX Refinement
+    - [x] Update `P2PSetupActivity.java` to start discovery on Join
+    - [x] Update `activity_p2p_setup.xml` with "Scan QR" secondary option
+- [x] Game Start Visuals
+    - [x] Implement slide-up animation for board in `Gamedisplay.java`
+    - [x] Implement player name pulsing
+    - [x] Add marker assignment ("X" or "O") briefly appearing on start
+- [x] Theme Refinement
+    - [x] Optimize `colors.xml` for Dark/Light mode contrast
+    - [x] Update `game_display.xml` to use theme-aware backgrounds
+- [x] Verification & Polish

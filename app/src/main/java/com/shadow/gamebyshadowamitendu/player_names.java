@@ -21,11 +21,18 @@ public class player_names extends AppCompatActivity {
     }
 
     public void startGameBtn(View view) {
-        String player1Name = player1.getText().toString();
-        String player2Name = player2.getText().toString();
+        String player1Name = player1.getText().toString().trim();
+        String player2Name = player2.getText().toString().trim();
+
+        if (player1Name.isEmpty()) {
+            player1Name = getString(R.string.player_1);
+        }
+        if (player2Name.isEmpty()) {
+            player2Name = getString(R.string.player_2);
+        }
 
         Intent intent = new Intent(this, Gamedisplay.class);
         intent.putExtra("Player_Names", new String[] {player1Name, player2Name});
-        startActivity(intent);
+        TransitionManager.start(this, intent);
     }
 }

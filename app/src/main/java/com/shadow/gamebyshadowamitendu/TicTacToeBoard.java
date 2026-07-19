@@ -24,11 +24,17 @@ public class TicTacToeBoard extends View {
 
     private int cellSize;
     private final GameLogic game;
+    private final HapticManager haptics;
+
+    private int lastRow = -1;
+    private int lastCol = -1;
+    private float markerScale = 1.0f;
 
     public TicTacToeBoard(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
         game = new GameLogic();
+        haptics = new HapticManager(context);
 
         TypedArray a = context.getTheme().obtainStyledAttributes(attrs, R.styleable.TicTacToeBoard, 0, 0);
 
@@ -70,19 +76,32 @@ public class TicTacToeBoard extends View {
         float y = event.getY();
 
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            int row = (int) (y / cellSize);
-            int col = (int) (x / cellSize);
+            int row = (cellSize > 0) ? (int) (y / cellSize) : 0;
+            int col = (cellSize > 0) ? (int) (x / cellSize) : 0;
 
-            if (!winningLine && game.updateGameBoard(row + 1, col + 1)) {
-                invalidate(); // Redraw the board
+            // Block board if it's CPU's turn or P2P turn
+            if ((game.isSinglePlayer() && game.getPlayer() == 2) || (!game.isMyTurn())) {
+                return false;
+            }
 
-                if (game.winnerCheck()) {
-                    winningLine = true;
-                    invalidate(); // Redraw to show the winning line
+            if (cellSize > 0 && row >= 0 && row < 3 && col >= 0 && col < 3) {
+                if (!winningLine && game.updateGameBoard(row + 1, col + 1)) {
+                    haptics.tick();
+                    animateMarker(row, col);
+                    invalidate();
+
+                    if (game.winnerCheck()) {
+                        if (game.getWinType()[2] != -1) {
+                            winningLine = true;
+                        }
+                        invalidate();
+                    } else {
+                        // If single player and it's now CPU's turn (player is already advanced in updateGameBoard)
+                        if (game.isSinglePlayer() && game.getPlayer() == 2) {
+                            postDelayed(this::cpuMove, 600);
+                        }
+                    }
                 }
-
-                // Update player turn
-                game.setPlayer(game.getPlayer() % 2 == 0 ? game.getPlayer() - 1 : game.getPlayer() + 1);
             }
 
             return true;
@@ -91,9 +110,51 @@ public class TicTacToeBoard extends View {
         return false;
     }
 
+    private void animateMarker(int row, int col) {
+        lastRow = row;
+        lastCol = col;
+        android.view.animation.AccelerateDecelerateInterpolator interpolator = new android.view.animation.AccelerateDecelerateInterpolator();
+        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(300);
+        animator.setInterpolator(interpolator);
+        animator.addUpdateListener(animation -> {
+            markerScale = (float) animation.getAnimatedValue();
+            invalidate();
+        });
+        animator.start();
+    }
+
+    private void cpuMove() {
+        int[] move = game.getBestMove();
+        if (move != null) {
+            game.updateGameBoard(move[0] + 1, move[1] + 1);
+            haptics.tick();
+            animateMarker(move[0], move[1]);
+            invalidate();
+
+            if (game.winnerCheck()) {
+                if (game.getWinType()[2] != -1) {
+                    winningLine = true;
+                }
+                invalidate();
+            } else {
+                game.setPlayer(1);
+            }
+        }
+    }
+
+    public GameLogic getGame() {
+        return game;
+    }
+
+    public boolean isWinningLine() {
+        return winningLine;
+    }
+
     private void drawGameBoard(Canvas canvas) {
         paint.setColor(boardColour);
         paint.setStrokeWidth(16);
+        paint.setStrokeCap(Paint.Cap.ROUND);
 
         // Draw vertical lines
         for (int c = 1; c < 3; c++) {
@@ -107,40 +168,41 @@ public class TicTacToeBoard extends View {
     }
 
     private void drawMarkers(Canvas canvas) {
+        paint.setStrokeWidth(16);
+        paint.setStrokeCap(Paint.Cap.ROUND);
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
                 if (game.getGameBoard()[r][c] != 0) {
+                    float scale = (r == lastRow && c == lastCol) ? markerScale : 1.0f;
                     if (game.getGameBoard()[r][c] == 1) {
-                        drawX(canvas, r, c);
+                        drawX(canvas, r, c, scale);
                     } else {
-                        drawO(canvas, r, c);
+                        drawO(canvas, r, c, scale);
                     }
                 }
             }
         }
     }
 
-    private void drawX(Canvas canvas, int row, int col) {
+    private void drawX(Canvas canvas, int row, int col, float scale) {
         paint.setColor(XColour);
 
-        float startX = col * cellSize + cellSize * 0.2f;
-        float startY = row * cellSize + cellSize * 0.2f;
-        float endX = (col + 1) * cellSize - cellSize * 0.2f;
-        float endY = (row + 1) * cellSize - cellSize * 0.2f;
+        float centerX = col * cellSize + cellSize / 2f;
+        float centerY = row * cellSize + cellSize / 2f;
+        float size = cellSize * 0.25f * scale;
 
-        canvas.drawLine(startX, startY, endX, endY, paint);
-        canvas.drawLine(startX, endY, endX, startY, paint);
+        canvas.drawLine(centerX - size, centerY - size, centerX + size, centerY + size, paint);
+        canvas.drawLine(centerX - size, centerY + size, centerX + size, centerY - size, paint);
     }
 
-    private void drawO(Canvas canvas, int row, int col) {
+    private void drawO(Canvas canvas, int row, int col, float scale) {
         paint.setColor(OColour);
 
-        float left = col * cellSize + cellSize * 0.2f;
-        float top = row * cellSize + cellSize * 0.2f;
-        float right = (col + 1) * cellSize - cellSize * 0.2f;
-        float bottom = (row + 1) * cellSize - cellSize * 0.2f;
+        float centerX = col * cellSize + cellSize / 2f;
+        float centerY = row * cellSize + cellSize / 2f;
+        float size = cellSize * 0.25f * scale;
 
-        canvas.drawOval(left, top, right, bottom, paint);
+        canvas.drawOval(centerX - size, centerY - size, centerX + size, centerY + size, paint);
     }
 
     private void drawWinningLine(Canvas canvas) {
@@ -148,15 +210,16 @@ public class TicTacToeBoard extends View {
         int col = game.getWinType()[1];
         int lineType = game.getWinType()[2];
 
-        paint.setStrokeWidth(10);
+        paint.setStrokeWidth(16);
         paint.setColor(winningLineColour);
+        paint.setStrokeCap(Paint.Cap.ROUND);
 
         switch (lineType) {
             case 1: // Horizontal
-                canvas.drawLine(0, row * cellSize + cellSize / 2, canvas.getWidth(), row * cellSize + cellSize / 2, paint);
+                canvas.drawLine(0, row * cellSize + cellSize / 2f, canvas.getWidth(), row * cellSize + cellSize / 2f, paint);
                 break;
             case 2: // Vertical
-                canvas.drawLine(col * cellSize + cellSize / 2, 0, col * cellSize + cellSize / 2, canvas.getHeight(), paint);
+                canvas.drawLine(col * cellSize + cellSize / 2f, 0, col * cellSize + cellSize / 2f, canvas.getHeight(), paint);
                 break;
             case 3: // Diagonal top-left to bottom-right
                 canvas.drawLine(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
