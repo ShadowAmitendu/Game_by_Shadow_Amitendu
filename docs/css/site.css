@@ -1,0 +1,1014 @@
+/* Vercel Geist Design System Tokens & Minimalist Swiss Grid Stylesheet */
+
+:root,
+[data-theme='dark'] {
+  --ds-background-100: #000000;
+  --ds-background-200: #0a0a0a;
+  --ds-surface-hover: #141414;
+  --ds-gray-100: #1a1a1a;
+  --ds-gray-200: #1f1f1f;
+  --ds-gray-400: #2e2e2e;
+  --ds-gray-700: #666666;
+  --ds-gray-900: #a1a1a1;
+  --ds-gray-1000: #ededed;
+  --ds-border: rgba(255, 255, 255, 0.14);
+  --ds-border-hover: rgba(255, 255, 255, 0.3);
+  --ds-header-bg: rgba(0, 0, 0, 0.78);
+  --ds-btn-primary-bg: #ededed;
+  --ds-btn-primary-fg: #0a0a0a;
+  --ds-btn-primary-hover: #ffffff;
+  --ds-btn-secondary-bg: #0a0a0a;
+  --ds-btn-secondary-hover: #1a1a1a;
+  --ds-grid-line: rgba(255, 255, 255, 0.05);
+  --ds-blue: #0070f3;
+  --ds-teal: #50e3c2;
+  --ds-green: #46a758;
+  --ds-amber: #f5a623;
+}
+
+[data-theme='light'] {
+  --ds-background-100: #ffffff;
+  --ds-background-200: #fafafa;
+  --ds-surface-hover: #f5f5f5;
+  --ds-gray-100: #f2f2f2;
+  --ds-gray-200: #ebebeb;
+  --ds-gray-400: #dcdcdc;
+  --ds-gray-700: #737373;
+  --ds-gray-900: #666666;
+  --ds-gray-1000: #171717;
+  --ds-border: rgba(0, 0, 0, 0.09);
+  --ds-border-hover: rgba(0, 0, 0, 0.24);
+  --ds-header-bg: rgba(255, 255, 255, 0.82);
+  --ds-btn-primary-bg: #171717;
+  --ds-btn-primary-fg: #ffffff;
+  --ds-btn-primary-hover: #383838;
+  --ds-btn-secondary-bg: #ffffff;
+  --ds-btn-secondary-hover: #f2f2f2;
+  --ds-grid-line: rgba(0, 0, 0, 0.04);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  background-color: var(--ds-background-100);
+  color: var(--ds-gray-1000);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code,
+pre,
+.geist-mono {
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+code {
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ds-gray-100);
+  border: 1px solid var(--ds-border);
+}
+
+.geist-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.geist-dim {
+  color: var(--ds-gray-900);
+}
+
+/* Skip Link */
+.geist-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--ds-btn-primary-bg);
+  color: var(--ds-btn-primary-fg);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.geist-skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* Layout Containers */
+.geist-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.geist-section {
+  border-bottom: 1px solid var(--ds-border);
+  overflow-x: clip;
+}
+
+.geist-frame {
+  position: relative;
+  border-left: 1px solid var(--ds-border);
+  border-right: 1px solid var(--ds-border);
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.geist-crosshair {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+}
+
+.geist-crosshair::before,
+.geist-crosshair::after {
+  content: '';
+  position: absolute;
+  background: var(--ds-gray-700);
+}
+
+.geist-crosshair::before {
+  width: 1px;
+  height: 13px;
+  left: 6px;
+}
+
+.geist-crosshair::after {
+  width: 13px;
+  height: 1px;
+  top: 6px;
+}
+
+.geist-crosshair-tl {
+  top: -7px;
+  left: -7px;
+}
+
+.geist-crosshair-tr {
+  top: -7px;
+  right: -7px;
+}
+
+/* Header */
+.geist-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ds-header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.geist-header-inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.geist-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.geist-brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.geist-brand-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border);
+}
+
+.geist-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border);
+  color: var(--ds-gray-900);
+  background: var(--ds-background-200);
+}
+
+.geist-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  color: var(--ds-gray-900);
+}
+
+.geist-nav a:hover {
+  color: var(--ds-gray-1000);
+}
+
+.geist-header-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.geist-btn.geist-mobile-only,
+.geist-mobile-only {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  .geist-mobile-drawer {
+    display: none;
+  }
+}
+
+.geist-mobile-drawer {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--ds-border);
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ds-gray-900);
+}
+
+.geist-mobile-drawer a:not(.geist-btn) {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.geist-mobile-drawer a:not(.geist-btn):hover {
+  color: var(--ds-gray-1000);
+}
+
+.geist-drawer-cta {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 38px;
+}
+
+.geist-mobile-drawer[hidden] {
+  display: none;
+}
+
+/* Geist Buttons */
+.geist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.geist-btn-lg {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.geist-btn-sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.geist-btn-xs {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.geist-btn-primary {
+  background: var(--ds-btn-primary-bg);
+  color: var(--ds-btn-primary-fg);
+}
+
+.geist-btn-primary:hover {
+  background: var(--ds-btn-primary-hover);
+}
+
+.geist-btn-secondary {
+  background: var(--ds-btn-secondary-bg);
+  color: var(--ds-gray-1000);
+  border-color: var(--ds-border);
+}
+
+.geist-btn-secondary:hover {
+  background: var(--ds-btn-secondary-hover);
+  border-color: var(--ds-border-hover);
+}
+
+.geist-btn-ghost {
+  background: transparent;
+  color: var(--ds-gray-900);
+  border-color: var(--ds-border);
+}
+
+.geist-btn-ghost:hover {
+  color: var(--ds-gray-1000);
+  border-color: var(--ds-border-hover);
+}
+
+/* Typography Hierarchy */
+.geist-heading-xl {
+  margin: 0 0 18px;
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.geist-heading-md {
+  margin: 0 0 12px;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.geist-heading-sm {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.geist-heading-xs {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.geist-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ds-gray-900);
+  margin-bottom: 10px;
+}
+
+.geist-lead {
+  margin: 0 0 28px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ds-gray-900);
+  max-width: 560px;
+}
+
+.geist-subcopy {
+  margin: 0;
+  color: var(--ds-gray-900);
+  max-width: 600px;
+}
+
+/* Hero Section */
+.geist-hero-section {
+  background-image:
+    linear-gradient(to right, var(--ds-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ds-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.geist-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.geist-hero-copy,
+.geist-telemetry-card,
+.geist-bento-cell,
+.geist-card,
+.geist-card-body {
+  min-width: 0;
+}
+
+.geist-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Telemetry / Bracket Card */
+.geist-telemetry-card {
+  background: var(--ds-background-200);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.geist-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.geist-label-xs {
+  font-size: 11px;
+  color: var(--ds-gray-900);
+  letter-spacing: 0.05em;
+}
+
+.geist-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.geist-badge-teal {
+  color: #50e3c2;
+  background: rgba(80, 227, 194, 0.12);
+  border-color: rgba(80, 227, 194, 0.3);
+}
+
+.geist-badge-green {
+  color: #46a758;
+  background: rgba(70, 167, 88, 0.14);
+  border-color: rgba(70, 167, 88, 0.32);
+}
+
+.geist-badge-amber {
+  color: #f5a623;
+  background: rgba(245, 166, 35, 0.14);
+  border-color: rgba(245, 166, 35, 0.3);
+}
+
+.geist-badge-blue {
+  color: #3291ff;
+  background: rgba(0, 112, 243, 0.14);
+  border-color: rgba(0, 112, 243, 0.32);
+}
+
+.geist-bracket-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.geist-bracket-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ds-background-100);
+  border: 1px solid var(--ds-border);
+  font-size: 13px;
+}
+
+.geist-bracket-item.is-finals {
+  border-color: rgba(0, 112, 243, 0.45);
+}
+
+.geist-bracket-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.geist-tag {
+  font-size: 11px;
+  color: var(--ds-gray-900);
+}
+
+.geist-protocol-feed {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--ds-background-100);
+  border: 1px solid var(--ds-border);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ds-gray-900);
+  overflow-wrap: anywhere;
+}
+
+.geist-protocol-feed strong {
+  color: var(--ds-gray-1000);
+  font-weight: 500;
+}
+
+/* Sections */
+.geist-section-head {
+  margin-bottom: 40px;
+}
+
+/* 2x2 Hairline Bento Grid */
+.geist-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--ds-border);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.geist-bento-cell {
+  background: var(--ds-background-100);
+  padding: 28px;
+  transition: background-color 0.15s ease;
+}
+
+.geist-bento-cell:hover {
+  background: var(--ds-background-200);
+}
+
+.geist-bento-cell p {
+  margin: 0;
+  color: var(--ds-gray-900);
+  font-size: 15px;
+}
+
+.geist-cell-index {
+  font-size: 11px;
+  color: var(--ds-gray-900);
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* 3-Column Architecture Cards */
+.geist-cards-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.geist-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-background-200);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.geist-card:hover {
+  border-color: var(--ds-border-hover);
+}
+
+.geist-card-visual {
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-background-100);
+}
+
+.geist-card-visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.geist-card-body {
+  padding: 22px;
+}
+
+.geist-card-body .geist-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.geist-card-body p {
+  margin: 0;
+  color: var(--ds-gray-900);
+  font-size: 14px;
+}
+
+/* Specs Table & Code Box */
+.geist-table-wrap {
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+
+.geist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.geist-table th,
+.geist-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.geist-table th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-gray-900);
+  background: var(--ds-background-200);
+}
+
+.geist-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.geist-table tbody tr:hover {
+  background: var(--ds-background-200);
+}
+
+.geist-code-box {
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-background-200);
+  overflow: hidden;
+}
+
+.geist-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ds-border);
+  font-size: 12px;
+  color: var(--ds-gray-900);
+}
+
+.geist-code-box pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.geist-code-box pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* FAQ Accordion */
+.geist-faq-list {
+  border-top: 1px solid var(--ds-border);
+  margin-bottom: 48px;
+}
+
+.geist-faq-item {
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.geist-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.geist-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.geist-faq-plus {
+  flex-shrink: 0;
+  font-family: 'Geist Mono', monospace;
+  color: var(--ds-gray-900);
+  transition: transform 0.15s ease;
+}
+
+.geist-faq-item[open] .geist-faq-plus {
+  transform: rotate(45deg);
+}
+
+.geist-faq-item p {
+  margin: 0 0 18px;
+  color: var(--ds-gray-900);
+  font-size: 15px;
+  max-width: 760px;
+}
+
+/* CTA Banner */
+.geist-cta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-background-200);
+}
+
+.geist-cta-banner > div {
+  min-width: 0;
+}
+
+/* Footer */
+.geist-footer {
+  padding: 32px 0;
+}
+
+.geist-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.geist-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.geist-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 13px;
+  color: var(--ds-gray-900);
+}
+
+.geist-footer-links a:hover {
+  color: var(--ds-gray-1000);
+}
+
+/* Responsive */
+@media (max-width: 1140px) {
+  .geist-frame {
+    border-left: none;
+    border-right: none;
+  }
+
+  .geist-crosshair {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .geist-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .geist-cards-three {
+    grid-template-columns: 1fr;
+  }
+
+  .geist-card-visual {
+    padding: 8px 16px;
+  }
+
+  .geist-card-visual svg {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .geist-nav,
+  .geist-btn.geist-desktop-only,
+  .geist-desktop-only {
+    display: none;
+  }
+
+  .geist-btn.geist-mobile-only,
+  .geist-mobile-only {
+    display: inline-flex;
+  }
+
+  .geist-bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .geist-frame {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .geist-cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .geist-container {
+    padding: 0 16px;
+  }
+
+  .geist-frame {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .geist-section-head {
+    margin-bottom: 28px;
+  }
+
+  .geist-heading-xl {
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+  }
+
+  .geist-lead {
+    font-size: 0.96875rem;
+    margin-bottom: 22px;
+  }
+
+  .geist-bento-cell {
+    padding: 20px;
+  }
+
+  .geist-card-body {
+    padding: 18px;
+  }
+
+  .geist-table-wrap {
+    overflow-x: visible;
+  }
+
+  .geist-table,
+  .geist-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .geist-table thead {
+    display: none;
+  }
+
+  .geist-table tr {
+    display: block;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  .geist-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .geist-table td {
+    display: block;
+    padding: 2px 0;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
+
+  .geist-table td:first-child {
+    font-weight: 600;
+    color: var(--ds-gray-1000);
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  .geist-table td:nth-child(2) {
+    font-size: 12.5px;
+    color: var(--ds-gray-900);
+    margin-bottom: 6px;
+  }
+
+  .geist-table td:nth-child(3) {
+    font-size: 13.5px;
+    color: var(--ds-gray-1000);
+    line-height: 1.5;
+  }
+
+  .geist-code-box pre {
+    padding: 14px;
+    font-size: 12px;
+  }
+
+  .geist-faq-list {
+    margin-bottom: 32px;
+  }
+
+  .geist-faq-item summary {
+    padding: 16px 0;
+    font-size: 15px;
+  }
+
+  .geist-cta-banner {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .geist-footer {
+    padding: 24px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .geist-header .geist-pill {
+    display: none;
+  }
+
+  .geist-brand {
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+
+  .geist-brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .geist-cta-group {
+    flex-direction: column;
+  }
+
+  .geist-cta-group .geist-btn,
+  .geist-cta-banner .geist-btn {
+    width: 100%;
+  }
+
+  .geist-telemetry-card {
+    padding: 16px;
+  }
+
+  .geist-bracket-item {
+    padding: 10px;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .geist-protocol-feed {
+    padding: 10px 12px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .geist-container {
+    padding: 0 12px;
+  }
+
+  .geist-mobile-drawer {
+    padding: 8px 12px 14px;
+  }
+
+  #themeToggleLabel {
+    display: none;
+  }
+}

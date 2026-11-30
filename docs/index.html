@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tic Tac Toe Shadow — Offline P2P &amp; Knockout Tournament for Android</title>
+    <meta
+      name="description"
+      content="Tic Tac Toe Shadow is a Material 3 Android game featuring an adaptive ML bot, dual-transport P2P multiplayer (Google Nearby + Wi-Fi/Hotspot QR), 3/4-player knockout tournaments, and a pre-match coin toss." />
+    <link rel="icon" href="assets/app-icon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="css/site.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('shadow-geist-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="geist-skip" href="#main-content">Skip to content</a>
+
+    <!-- Geist Sticky Header -->
+    <header class="geist-header">
+      <div class="geist-container geist-header-inner">
+        <a href="#top" class="geist-brand">
+          <img src="assets/app-icon.png" alt="Tic Tac Toe Shadow icon" class="geist-brand-icon" />
+          <span class="geist-brand-name">Tic Tac Toe Shadow</span>
+          <span class="geist-pill geist-mono">v1.3</span>
+        </a>
+
+        <nav class="geist-nav" aria-label="Primary navigation">
+          <a href="#features">Features</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#specs">Specs</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="geist-header-actions">
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="geist-btn geist-btn-ghost geist-btn-sm"
+            aria-label="Toggle light or dark theme"
+            title="Switch display theme">
+            <span id="themeToggleIcon" aria-hidden="true">☀</span>
+            <span id="themeToggleLabel">Light</span>
+          </button>
+          <a
+            class="geist-btn geist-btn-primary geist-btn-sm geist-desktop-only"
+            href="https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu"
+            target="_blank"
+            rel="noopener noreferrer">
+            GitHub
+          </a>
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="geist-btn geist-btn-secondary geist-btn-sm geist-mobile-only"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer">
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileNavDrawer" class="geist-mobile-drawer" hidden>
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#specs">Specs</a>
+        <a href="#faq">FAQ</a>
+        <a
+          class="geist-btn geist-btn-primary geist-btn-sm geist-drawer-cta"
+          href="https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu"
+          target="_blank"
+          rel="noopener noreferrer">
+          View on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero Section on Geist Hairline Frame -->
+      <section id="top" class="geist-section geist-hero-section">
+        <div class="geist-container geist-frame">
+          <span class="geist-crosshair geist-crosshair-tl" aria-hidden="true"></span>
+          <span class="geist-crosshair geist-crosshair-tr" aria-hidden="true"></span>
+
+          <div class="geist-hero-grid">
+            <div class="geist-hero-copy">
+              <h1 class="geist-heading-xl">
+                Classic Tic-Tac-Toe, engineered for zero-internet P2P and knockouts.
+              </h1>
+              <p class="geist-lead">
+                Play offline against an adaptive Minimax bot, pair nearby phones over Google Nearby Connections or Wi-Fi/Hotspot QR, settle starters with a live Coin Toss, and crown champions in bot-free 3- or 4-player elimination brackets.
+              </p>
+              <div class="geist-cta-group">
+                <a class="geist-btn geist-btn-primary geist-btn-lg" href="#features">
+                  Explore Features
+                </a>
+                <a
+                  class="geist-btn geist-btn-secondary geist-btn-lg"
+                  href="https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Source on GitHub
+                </a>
+              </div>
+            </div>
+
+            <!-- Geist Telemetry / Bracket Preview Panel -->
+            <div class="geist-telemetry-card" aria-label="Live architecture overview">
+              <div class="geist-card-header">
+                <span class="geist-mono geist-label-xs">TOURNAMENT STAR HUB</span>
+                <span class="geist-badge geist-badge-teal geist-mono">NO BOTS</span>
+              </div>
+
+              <div class="geist-bracket-stack">
+                <div class="geist-bracket-item">
+                  <div class="geist-bracket-meta">
+                    <span class="geist-mono geist-tag">M1</span>
+                    <span>Host (X) vs Peer 2 (O)</span>
+                  </div>
+                  <span class="geist-badge geist-badge-green geist-mono">LIVE</span>
+                </div>
+
+                <div class="geist-bracket-item">
+                  <div class="geist-bracket-meta">
+                    <span class="geist-mono geist-tag">M2</span>
+                    <span>Peer 3 vs Peer 4 / BYE</span>
+                  </div>
+                  <span class="geist-badge geist-badge-amber geist-mono">WATCH</span>
+                </div>
+
+                <div class="geist-bracket-item is-finals">
+                  <div class="geist-bracket-meta">
+                    <span class="geist-mono geist-tag">FINALS</span>
+                    <span>Winner M1 vs Winner M2</span>
+                  </div>
+                  <span class="geist-badge geist-badge-blue geist-mono">LOCKED</span>
+                </div>
+              </div>
+
+              <div class="geist-protocol-feed geist-mono">
+                <div><span class="geist-dim">$</span> transport: <strong>Nearby P2P_STAR + TCP :8888</strong></div>
+                <div><span class="geist-dim">$</span> pre-match: <strong>TOSS_CALL → TOSS_CHOICE (X/O)</strong></div>
+                <div><span class="geist-dim">$</span> turn-clock: <strong>00:30</strong> • rtt: <strong>PING/PONG</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2x2 Geist Hairline Feature Grid -->
+      <section id="features" class="geist-section">
+        <div class="geist-container geist-frame">
+          <div class="geist-section-head">
+            <span class="geist-mono geist-eyebrow">01 / GAME MODES</span>
+            <h2 class="geist-heading-md">Built for solo skill, couch play, and room-wide brackets.</h2>
+            <p class="geist-subcopy">
+              Every mode shares Material 3 Expressive theming, tactile haptics, confetti celebrations, and replayable board history.
+            </p>
+          </div>
+
+          <div class="geist-bento-grid">
+            <article class="geist-bento-cell">
+              <div class="geist-cell-index geist-mono">01 — SINGLE PLAYER</div>
+              <h3 class="geist-heading-xs">Adaptive ML Bot</h3>
+              <p>
+                Pairs Minimax search with <code>BotMlEngine</code> streak scaling across Easy, Medium, Hard, and 5-heart Speed Run survival.
+              </p>
+            </article>
+
+            <article class="geist-bento-cell">
+              <div class="geist-cell-index geist-mono">02 — HYBRID TRANSPORT</div>
+              <h3 class="geist-heading-xs">Dual-Transport P2P</h3>
+              <p>
+                Hosts advertise on Google Nearby Connections (Bluetooth/Wi-Fi Direct) and bind a local TCP socket with ZXing QR pairing simultaneously.
+              </p>
+            </article>
+
+            <article class="geist-bento-cell">
+              <div class="geist-cell-index geist-mono">03 — KNOCKOUT BRACKET</div>
+              <h3 class="geist-heading-xs">3P &amp; 4P Tournaments</h3>
+              <p>
+                Pure peer-only knockouts: 4 players run concurrent Semifinals, or 3 players play M1 while Player 3 watches live on Bye until Finals.
+              </p>
+            </article>
+
+            <article class="geist-bento-cell">
+              <div class="geist-cell-index geist-mono">04 — SYNC &amp; FAIR START</div>
+              <h3 class="geist-heading-xs">Coin Toss &amp; 30s Clock</h3>
+              <p>
+                Animated Heads/Tails coin flip lets the winner pick X or O and first move, backed by a synced 30s turn timer and RTT ping.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Deep-Dive Cards -->
+      <section id="architecture" class="geist-section">
+        <div class="geist-container geist-frame">
+          <div class="geist-section-head">
+            <span class="geist-mono geist-eyebrow">02 / ARCHITECTURE</span>
+            <h2 class="geist-heading-md">How P2P &amp; Star Hub knockouts stay reliable.</h2>
+            <p class="geist-subcopy">
+              Engineered for real Android hardware across shared Wi-Fi, mobile hotspots, and direct offline radios.
+            </p>
+          </div>
+
+          <div class="geist-cards-three">
+            <article class="geist-card">
+              <div class="geist-card-visual">
+                <svg viewBox="0 0 320 156" role="img" aria-label="Dual P2P pairing diagram">
+                  <rect x="28" y="34" width="90" height="88" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+                  <rect x="202" y="34" width="90" height="88" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+                  <text x="73" y="72" fill="currentColor" font-family="Geist Mono, monospace" font-size="12" font-weight="600" text-anchor="middle">HOST</text>
+                  <text x="73" y="92" fill="#0070f3" font-family="Geist Mono, monospace" font-size="10" text-anchor="middle">QR + Nearby</text>
+                  <text x="247" y="72" fill="currentColor" font-family="Geist Mono, monospace" font-size="12" font-weight="600" text-anchor="middle">JOINER</text>
+                  <text x="247" y="92" fill="#50e3c2" font-family="Geist Mono, monospace" font-size="10" text-anchor="middle">Scan / Tap</text>
+                  <path d="M124 66h72M196 92h-72" stroke="#0070f3" stroke-width="2" stroke-dasharray="4 4"/>
+                </svg>
+              </div>
+              <div class="geist-card-body">
+                <span class="geist-mono geist-tag">SocketP2PManager + NearbyManager</span>
+                <h3 class="geist-heading-xs">Hotspot-Safe IPs &amp; API 37 Ready</h3>
+                <p>
+                  Filters cellular (<code>rmnet</code>) and VPN (<code>tun</code>) interfaces to pick real hotspot/Wi-Fi IPv4s, enforces <code>ACCESS_LOCAL_NETWORK</code> on Android 17, and prevents stale reconnect races.
+                </p>
+              </div>
+            </article>
+
+            <article class="geist-card">
+              <div class="geist-card-visual">
+                <svg viewBox="0 0 320 156" role="img" aria-label="3 and 4 player knockout bracket">
+                  <rect x="14" y="20" width="118" height="40" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+                  <rect x="14" y="96" width="118" height="40" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+                  <rect x="200" y="58" width="104" height="40" rx="6" fill="none" stroke="#0070f3" stroke-width="1.5"/>
+                  <text x="73" y="44" fill="currentColor" font-family="Geist Mono, monospace" font-size="10.5" text-anchor="middle">M1: P1 vs P2</text>
+                  <text x="73" y="120" fill="currentColor" font-family="Geist Mono, monospace" font-size="10.5" text-anchor="middle">M2: P3 vs P4/BYE</text>
+                  <text x="252" y="82" fill="#0070f3" font-family="Geist Mono, monospace" font-size="11" font-weight="600" text-anchor="middle">FINALS</text>
+                  <path d="M132 40h34v38h34M132 116h34V78" stroke="#50e3c2" stroke-width="2" fill="none"/>
+                </svg>
+              </div>
+              <div class="geist-card-body">
+                <span class="geist-mono geist-tag">TournamentManager</span>
+                <h3 class="geist-heading-xs">3P Bye Watch &amp; 4P Relay Hub</h3>
+                <p>
+                  Player 1 serves as a Star Hub bridging hybrid Socket/Nearby clients, relaying <code>M2</code> and <code>FINALS</code> frames while streaming live read-only boards (<code>T|LIVE</code>) to spectators.
+                </p>
+              </div>
+            </article>
+
+            <article class="geist-card">
+              <div class="geist-card-visual">
+                <svg viewBox="0 0 320 156" role="img" aria-label="Coin toss and 3x3 board preview">
+                  <circle cx="96" cy="78" r="34" fill="none" stroke="#0070f3" stroke-width="2.5"/>
+                  <text x="96" y="87" fill="currentColor" font-family="Geist Mono, monospace" font-size="24" font-weight="700" text-anchor="middle">H</text>
+                  <g stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round">
+                    <line x1="205" y1="38" x2="205" y2="118"/>
+                    <line x1="245" y1="38" x2="245" y2="118"/>
+                    <line x1="170" y1="64" x2="280" y2="64"/>
+                    <line x1="170" y1="92" x2="280" y2="92"/>
+                  </g>
+                  <path d="M180 45l15 13M195 45l-15 13" stroke="#e5484d" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="225" cy="78" r="8" stroke="#0070f3" stroke-width="2.5" fill="none"/>
+                </svg>
+              </div>
+              <div class="geist-card-body">
+                <span class="geist-mono geist-tag">Gamedisplay + GameLogic</span>
+                <h3 class="geist-heading-xs">Coin Toss, Timers &amp; Replays</h3>
+                <p>
+                  Synchronizes pre-match symbol/starter selection, enforces turn timeouts via <code>TIMEOUT</code>, guards double-resets with round IDs, and logs full match snapshots to History.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technical Specifications Table & Build Snippet -->
+      <section id="specs" class="geist-section">
+        <div class="geist-container geist-frame">
+          <div class="geist-section-head">
+            <span class="geist-mono geist-eyebrow">03 / SPECIFICATIONS</span>
+            <h2 class="geist-heading-md">Stack &amp; verification snapshot.</h2>
+          </div>
+
+          <div class="geist-table-wrap">
+            <table class="geist-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Stack / Library</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Platform &amp; UI</td>
+                  <td class="geist-mono">Java 17 • Material 1.14.0</td>
+                  <td>Android SDK 24 – 37, Edge-to-Edge Light &amp; Dark themes (<code>v1.3</code>)</td>
+                </tr>
+                <tr>
+                  <td>Nearby P2P</td>
+                  <td class="geist-mono">play-services-nearby:19.5.1</td>
+                  <td><code>Strategy.P2P_STAR</code> advertising &amp; discovery + Android 17 <code>ACCESS_LOCAL_NETWORK</code></td>
+                </tr>
+                <tr>
+                  <td>Wi-Fi Socket &amp; QR</td>
+                  <td class="geist-mono">zxing-android-embedded:4.3.0</td>
+                  <td>Multi-client TCP sockets, interface filtering, 8s connect &amp; handshake timeouts</td>
+                </tr>
+                <tr>
+                  <td>Tournament Engine</td>
+                  <td class="geist-mono">TournamentManager.java</td>
+                  <td>Pure-Java Star Hub supporting 3P (Bye + Live Watch) &amp; 4P Semifinals → Finals</td>
+                </tr>
+                <tr>
+                  <td>Automated Checks</td>
+                  <td class="geist-mono">JUnit 4 + Android Lint</td>
+                  <td><span class="geist-tabular">12</span> unit tests passing, 0 lint errors</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="geist-code-box">
+            <div class="geist-code-bar">
+              <span class="geist-mono">Build &amp; Test Locally</span>
+              <button id="copyCmdBtn" type="button" class="geist-btn geist-btn-secondary geist-btn-xs geist-mono">
+                Copy
+              </button>
+            </div>
+            <pre class="geist-mono"><code id="buildCmdText">git clone https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu.git
+cd Game_by_Shadow_Amitendu
+./gradlew testDebugUnitTest assembleDebug</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ & Callout -->
+      <section id="faq" class="geist-section">
+        <div class="geist-container geist-frame">
+          <div class="geist-section-head">
+            <span class="geist-mono geist-eyebrow">04 / FAQ</span>
+            <h2 class="geist-heading-md">Common questions.</h2>
+          </div>
+
+          <div class="geist-faq-list">
+            <details class="geist-faq-item">
+              <summary>
+                <span>How does a 3-player tournament work with zero bots?</span>
+                <span class="geist-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                When 3 players join the Tournament lobby, Match 1 (<code>P1 vs P2</code>) starts immediately while Player 3 receives a Bye into Finals and watches Match 1 move-by-move via the live spectator board. Once Match 1 finishes, its winner matches with Player 3 in the Finals.
+              </p>
+            </details>
+
+            <details class="geist-faq-item">
+              <summary>
+                <span>Can players mix QR codes and Nearby discovery in the same match or tournament?</span>
+                <span class="geist-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Yes. Both 1v1 Host and Tournament Host modes accept peers over Wi-Fi/Hotspot TCP sockets and Google Nearby Connections concurrently. In tournaments, the Host Star Hub bridges both transport channels transparently.
+              </p>
+            </details>
+
+            <details class="geist-faq-item">
+              <summary>
+                <span>How does the pre-match Coin Toss decide symbol and starter?</span>
+                <span class="geist-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Before the 30s turn clock begins, the Joiner calls Heads or Tails and the Host flips authoritatively. The winner picks both their symbol (<code>X</code> or <code>O</code>) and who makes the opening move.
+              </p>
+            </details>
+          </div>
+
+          <div class="geist-cta-banner">
+            <div>
+              <h2 class="geist-heading-sm">Ready to explore the Android source?</h2>
+              <p class="geist-subcopy">Browse the Java modules, XML layouts, and JUnit suites on GitHub.</p>
+            </div>
+            <a
+              class="geist-btn geist-btn-primary geist-btn-lg"
+              href="https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu"
+              target="_blank"
+              rel="noopener noreferrer">
+              Open Repository
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Geist Minimal Footer -->
+    <footer class="geist-footer">
+      <div class="geist-container geist-footer-inner">
+        <div class="geist-footer-left">
+          <span class="geist-brand-name">Tic Tac Toe Shadow</span>
+          <span class="geist-mono geist-dim">v1.3 • Built by Amitendu Bikash Dhusiya</span>
+        </div>
+        <div class="geist-footer-links">
+          <a href="#features">Features</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#specs">Specs</a>
+          <a href="https://github.com/ShadowAmitendu/Game_by_Shadow_Amitendu" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/site.js"></script>
+  </body>
+</html>
