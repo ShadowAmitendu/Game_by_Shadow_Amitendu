@@ -28,4 +28,4 @@ zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embe
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-gradle-toolchains-foojay-resolver-convention = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "gradleToolchainsFoojayResolverConvention" }
+foojay = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "gradleToolchainsFoojayResolverConvention" }

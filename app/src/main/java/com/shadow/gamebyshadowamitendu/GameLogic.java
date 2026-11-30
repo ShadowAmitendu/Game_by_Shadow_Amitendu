@@ -196,17 +196,40 @@ public class GameLogic {
     }
 
     public int[] getBestMove() {
+        return getBestMove(playerTurn != null ? playerTurn.getContext() : null);
+    }
+
+    public int[] getBestMove(android.content.Context context) {
         Random random = new Random();
         int chance = random.nextInt(100);
 
-        // Difficulty levels
-        if (difficulty == 0) { // Easy: 90% random
-            if (chance < 90) return getRandomMove();
-        } else if (difficulty == 1) { // Medium: 50% random
-            if (chance < 50) return getRandomMove();
+        double baseSmartProb;
+        if (difficulty == 0) {
+            baseSmartProb = 0.10; // Easy
+        } else if (difficulty == 2) {
+            baseSmartProb = 0.85; // Hard
+        } else {
+            baseSmartProb = 0.50; // Medium
         }
 
-        // Hard or Strategic move
+        // Apply ML Dynamic Retention Adjustment in background
+        if (context != null) {
+            BotMlEngine mlEngine = new BotMlEngine(context);
+            int lossStreak = mlEngine.getLossStreak();
+            int winStreak = mlEngine.getWinStreak();
+
+            if (lossStreak >= 2) {
+                baseSmartProb -= 0.25; // Ease up to give player a satisfying comeback win
+            } else if (winStreak >= 2) {
+                baseSmartProb += 0.15; // Increase challenge
+            }
+        }
+
+        baseSmartProb = Math.max(0.05, Math.min(0.95, baseSmartProb));
+
+        if (chance >= (baseSmartProb * 100)) {
+            return getRandomMove();
+        }
         return getMinimaxMove();
     }
 

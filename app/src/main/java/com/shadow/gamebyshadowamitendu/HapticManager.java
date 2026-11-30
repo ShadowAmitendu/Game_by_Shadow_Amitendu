@@ -26,6 +26,7 @@ public class HapticManager {
         }
     }
 
+    @SuppressWarnings("deprecation")
     public void tick() {
         try {
             if (vibrator != null && vibrator.hasVibrator()) {
@@ -40,6 +41,7 @@ public class HapticManager {
         }
     }
 
+    @SuppressWarnings("deprecation")
     public void victory() {
         try {
             if (vibrator != null && vibrator.hasVibrator()) {
@@ -55,6 +57,7 @@ public class HapticManager {
         }
     }
 
+    @SuppressWarnings("deprecation")
     public void defeat() {
         try {
             if (vibrator != null && vibrator.hasVibrator()) {

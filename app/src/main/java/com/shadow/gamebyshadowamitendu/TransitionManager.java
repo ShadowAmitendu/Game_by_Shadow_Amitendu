@@ -2,15 +2,35 @@ package com.shadow.gamebyshadowamitendu;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
 
 public class TransitionManager {
+
+    @SuppressWarnings("deprecation")
     public static void start(Activity from, Intent intent) {
         from.startActivity(intent);
-        from.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            from.overrideActivityTransition(
+                    Activity.OVERRIDE_TRANSITION_OPEN,
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out
+            );
+        } else {
+            from.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        }
     }
-    
+
+    @SuppressWarnings("deprecation")
     public static void finish(Activity activity) {
-        activity.finish();
-        activity.overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        activity.finishAfterTransition();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(
+                    Activity.OVERRIDE_TRANSITION_CLOSE,
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out
+            );
+        } else {
+            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        }
     }
 }

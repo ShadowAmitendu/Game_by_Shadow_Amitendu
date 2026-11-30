@@ -242,4 +242,26 @@ public class TicTacToeBoard extends View {
         winningLine = false;
         invalidate(); // Redraw the board
     }
+
+    public void setReadOnlyBoard(int[][] board, int[] winType) {
+        if (board != null) {
+            int[][] gb = game.getGameBoard();
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 3; c++) {
+                    gb[r][c] = board[r][c];
+                }
+            }
+        }
+        if (winType != null && winType.length >= 3 && winType[2] != -1) {
+            int[] wt = game.getWinType();
+            wt[0] = winType[0];
+            wt[1] = winType[1];
+            wt[2] = winType[2];
+            winningLine = true;
+        } else {
+            winningLine = false;
+        }
+        setOnTouchListener((v, event) -> true);
+        invalidate();
+    }
 }

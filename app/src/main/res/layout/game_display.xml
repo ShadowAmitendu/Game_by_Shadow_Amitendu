@@ -3,50 +3,70 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:custom="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/gameDisplayRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main"
+    android:background="?android:attr/colorBackground"
     tools:context=".Gamedisplay">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:title="Tic-Tac-Toe"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+        app:titleTextColor="?attr/colorOnSurface"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@+id/topAppBar">
 
         <TextView
             android:id="@+id/playerDisplay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
             android:fontFamily="@font/lilita_one"
+            android:maxLines="1"
+            android:singleLine="true"
             android:textAlignment="center"
-            android:textSize="24sp"
-            android:textColor="@color/primary" />
+            android:textColor="?attr/colorPrimary"
+            android:textSize="22sp" />
 
         <TextView
             android:id="@+id/scoreDisplay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/lilita_one"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:singleLine="true"
             android:textAlignment="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp" />
     </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/hudCard"
-        style="@style/Widget.Game.Card"
+        style="@style/Widget.Material3.CardView.Elevated"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
         android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
         app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/topBar">
@@ -54,9 +74,9 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp"
-            android:gravity="center_vertical">
+            android:padding="12dp">
 
             <LinearLayout
                 android:id="@+id/heartsLayout"
@@ -73,19 +93,20 @@
                 android:id="@+id/timerTxt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/lilita_one"
+                android:fontFamily="sans-serif-bold"
                 android:text="00:30"
                 android:textColor="@color/accent_red"
-                android:textSize="22sp" />
+                android:textSize="20sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/boardCard"
-        style="@style/Widget.Game.Card"
+        style="@style/Widget.Material3.CardView.Elevated"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:cardCornerRadius="24dp"
+        app:cardElevation="2dp"
         app:layout_constraintBottom_toTopOf="@+id/bottomButtons"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -96,10 +117,10 @@
             android:layout_width="320dp"
             android:layout_height="320dp"
             android:layout_margin="16dp"
-            custom:boardColour="@color/primary"
-            custom:XColour="@color/accent_red"
             custom:OColour="@color/accent_blue"
-            custom:winningLineColour="#8BC34A" />
+            custom:XColour="@color/accent_red"
+            custom:boardColour="?attr/colorPrimary"
+            custom:winningLineColour="#388E3C" />
     </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
@@ -114,30 +135,32 @@
 
         <Button
             android:id="@+id/home_btn"
-            style="@style/Widget.Game.Button.Red"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="140dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
+            android:fontFamily="sans-serif-medium"
             android:onClick="homeBtnClick"
             android:text="@string/homeBtn"
-            android:textColor="@color/white" />
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/play_Again"
-            style="@style/Widget.Game.Button.Blue"
+            style="@style/Widget.Material3.Button"
             android:layout_width="140dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginStart="16dp"
+            android:fontFamily="sans-serif-medium"
             android:onClick="playAgainBtn"
             android:text="@string/play_againBtn"
-            android:textColor="@color/white" />
+            android:textSize="16sp" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/statsBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:layout_marginTop="8dp"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/boardCard">
@@ -146,16 +169,16 @@
             android:id="@+id/stepsTxt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/lilita_one"
+            android:fontFamily="sans-serif-medium"
             android:text="Steps: 0"
-            android:textColor="@color/text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/pingTxt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:fontFamily="@font/lilita_one"
+            android:fontFamily="sans-serif-medium"
             android:text="Ping: -- ms"
             android:textColor="#388E3C"
             android:visibility="gone" />
@@ -170,10 +193,10 @@
         android:id="@+id/markerOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/lilita_one"
-        android:textSize="120sp"
-        android:textColor="@color/primary"
         android:alpha="0"
+        android:fontFamily="@font/lilita_one"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="120sp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -184,15 +207,16 @@
         android:id="@+id/winOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#DDFFFFFF"
+        android:background="#AA000000"
         android:elevation="20dp"
         android:visibility="gone">
 
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Material3.CardView.Elevated"
             android:layout_width="300dp"
             android:layout_height="wrap_content"
-            style="@style/Widget.Game.Card"
-            app:cardElevation="12dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -201,9 +225,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="32dp"
-                android:gravity="center">
+                android:padding="32dp">
 
                 <TextView
                     android:id="@+id/winTxt"
@@ -211,27 +235,30 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/lilita_one"
                     android:text="VICTORY!"
-                    android:textSize="40sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="36sp" />
 
                 <Button
                     android:id="@+id/overlayPlayAgain"
-                    style="@style/Widget.Game.Button.Blue"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="sans-serif-medium"
                     android:onClick="playAgainBtn"
                     android:text="@string/play_againBtn"
-                    android:textColor="@color/white" />
+                    android:textSize="16sp" />
 
                 <Button
                     android:id="@+id/overlayHome"
-                    style="@style/Widget.Game.Button.Red"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_marginTop="12dp"
+                    android:fontFamily="sans-serif-medium"
                     android:onClick="homeBtnClick"
                     android:text="@string/homeBtn"
-                    android:textColor="@color/white" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </androidx.constraintlayout.widget.ConstraintLayout>

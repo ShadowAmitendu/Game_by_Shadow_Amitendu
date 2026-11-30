@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/colorBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/dialogResultTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/lilita_one"
+        android:text="VICTORY"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="26sp" />
+
+    <TextView
+        android:id="@+id/dialogMatchDateTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif"
+        android:text="Oct 24, 2025 • 03:45 PM"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="13sp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="250dp"
+        android:layout_height="250dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="?attr/colorOutline">
+
+        <com.shadow.gamebyshadowamitendu.TicTacToeBoard
+            android:id="@+id/dialogTicTacToeBoard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:OColour="@color/accent_blue"
+            app:XColour="@color/accent_red"
+            app:boardColour="?attr/colorPrimary"
+            app:winningLineColour="#388E3C" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <Button
+        android:id="@+id/dialogCloseBtn"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Close" />
+
+</LinearLayout>

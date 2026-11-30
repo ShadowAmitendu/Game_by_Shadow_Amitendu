@@ -1,7 +1,5 @@
 package com.shadow.gamebyshadowamitendu;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -11,6 +9,13 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -27,11 +32,12 @@ public class Gamedisplay extends AppCompatActivity {
     private TicTacToeBoard ticTacToeBoard;
     private KonfettiView konfettiView;
     private View winOverlay;
-    private TextView winTxt, markerOverlay;
+    private TextView winTxt;
     private NearbyManager nearbyManager;
+    private SocketP2PManager socketP2PManager;
     private HapticManager haptics;
     private String[] playerNames;
-    
+
     private TextView timerTxt, stepsTxt, pingTxt;
     private LinearLayout heartsLayout;
     private CountDownTimer gameTimer;
@@ -42,25 +48,44 @@ public class Gamedisplay extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         try {
             setContentView(R.layout.game_display);
-            
+
+            View root = findViewById(R.id.gameDisplayRoot);
+            if (root != null) {
+                ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+                    return insets;
+                });
+            }
+
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (!isGameOver) {
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(Gamedisplay.this)
+                                .setTitle("Quit Game?")
+                                .setMessage("Are you sure you want to quit the current match?")
+                                .setPositiveButton("Quit", (dialog, which) -> quitGame())
+                                .setNegativeButton("Keep Playing", null)
+                                .show();
+                    } else {
+                        quitGame();
+                    }
+                }
+            });
+
             haptics = new HapticManager(this);
             ticTacToeBoard = findViewById(R.id.ticTacToeBoard);
             konfettiView = findViewById(R.id.konfettiView);
             winOverlay = findViewById(R.id.winOverlay);
             winTxt = findViewById(R.id.winTxt);
-            markerOverlay = findViewById(R.id.markerOverlay);
             timerTxt = findViewById(R.id.timerTxt);
             stepsTxt = findViewById(R.id.stepsTxt);
             pingTxt = findViewById(R.id.pingTxt);
             heartsLayout = findViewById(R.id.heartsLayout);
-
-            View boardCard = findViewById(R.id.boardCard);
-            if (boardCard != null) {
-                boardCard.setTranslationY(1000f);
-                boardCard.animate().translationY(0f).setDuration(800).setInterpolator(new android.view.animation.OvershootInterpolator()).start();
-            }
 
             Button playAgainBTN = findViewById(R.id.play_Again);
             Button homeBTN = findViewById(R.id.home_btn);
@@ -78,7 +103,7 @@ public class Gamedisplay extends AppCompatActivity {
             if (ticTacToeBoard != null) {
                 ticTacToeBoard.getGame().setSinglePlayer(isSinglePlayer);
                 ticTacToeBoard.getGame().setP2P(isP2P, isHost);
-                
+
                 if (intent != null && intent.getBooleanExtra("Speed_Run", false)) {
                     int randomDiff = new java.util.Random().nextInt(3);
                     ticTacToeBoard.getGame().setDifficulty(randomDiff);
@@ -91,30 +116,21 @@ public class Gamedisplay extends AppCompatActivity {
             playerNames = (intent != null) ? intent.getStringArrayExtra("Player_Names") : null;
             String savedPlayerName = getSharedPreferences("GameSettings", MODE_PRIVATE).getString("Player1_Name", "YOU");
 
-            String myMarkerText = "X";
-            if (isP2P) {
-                myMarkerText = isHost ? "X" : "O";
-            }
-
-            if (markerOverlay != null) {
-                markerOverlay.setText(myMarkerText);
-                markerOverlay.setVisibility(View.VISIBLE);
-                markerOverlay.animate().alpha(1f).scaleX(1.5f).scaleY(1.5f).setDuration(500).withEndAction(() -> {
-                    markerOverlay.animate().alpha(0f).scaleX(1f).scaleY(1f).setDuration(500).withEndAction(() -> {
-                        markerOverlay.setVisibility(View.GONE);
-                    }).start();
-                }).start();
-            }
-
             if (isSinglePlayer) {
                 playerNames = new String[]{savedPlayerName + " (X)", "BOT (O)"};
                 updateHeartsUI(5);
             } else if (isP2P) {
                 playerNames = new String[]{savedPlayerName + " (X)", "PEER (O)"};
-                nearbyManager = GameConnection.getNearbyInstance();
-                if (nearbyManager != null) {
-                    setupNearbyListener();
+                socketP2PManager = GameConnection.getSocketInstance();
+                if (socketP2PManager != null) {
+                    setupSocketListener();
                     if (pingTxt != null) pingTxt.setVisibility(View.VISIBLE);
+                } else {
+                    nearbyManager = GameConnection.getNearbyInstance();
+                    if (nearbyManager != null) {
+                        setupNearbyListener();
+                        if (pingTxt != null) pingTxt.setVisibility(View.VISIBLE);
+                    }
                 }
             } else {
                 if (playerNames == null || playerNames.length < 2) {
@@ -128,18 +144,8 @@ public class Gamedisplay extends AppCompatActivity {
 
             if (playersTurn != null && playerNames != null && playerNames.length > 0) {
                 playersTurn.setText(getString(R.string.player_turn, playerNames[0]));
-                android.animation.ObjectAnimator pulseX = android.animation.ObjectAnimator.ofFloat(playersTurn, "scaleX", 1f, 1.1f);
-                android.animation.ObjectAnimator pulseY = android.animation.ObjectAnimator.ofFloat(playersTurn, "scaleY", 1f, 1.1f);
-                pulseX.setDuration(1000);
-                pulseY.setDuration(1000);
-                pulseX.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-                pulseY.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-                pulseX.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-                pulseY.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-                pulseX.start();
-                pulseY.start();
             }
-            
+
             if (ticTacToeBoard != null && playerNames != null) {
                 ticTacToeBoard.setUpGame(playAgainBTN, homeBTN, playersTurn, playerNames);
                 ticTacToeBoard.getGame().setScoreDisplay(scoreDisplay);
@@ -149,49 +155,73 @@ public class Gamedisplay extends AppCompatActivity {
                     public void onWinnerFound(int marker) {
                         isGameOver = true;
                         if (gameTimer != null) gameTimer.cancel();
-                        
-                        boolean iWon;
+
+                        boolean iWon = false;
+                        String winnerName;
+                        String resultStr;
+
                         if (marker == 0) { // Tie
+                            winnerName = "DRAW";
+                            resultStr = "TIE";
                             showWinOverlay("TIE!!", true);
-                            return;
-                        }
-                        
-                        if (isP2P) {
-                            iWon = (isHost ? marker == 1 : marker == 2);
-                            if (iWon) new HistoryManager(Gamedisplay.this).addWin("P2P Peer");
-                        } else if (isSinglePlayer) {
-                            iWon = (marker == 1);
-                            if (!iWon) {
-                                currentHearts--;
-                                updateHeartsUI(currentHearts);
-                                if (currentHearts <= 0) {
-                                    showWinOverlay("TOTAL DEFEAT!", false);
-                                    return;
+                            if (isSinglePlayer) {
+                                new BotMlEngine(Gamedisplay.this).recordMatchResult(false, true);
+                            }
+                        } else {
+                            if (isP2P) {
+                                iWon = (isHost ? marker == 1 : marker == 2);
+                                winnerName = iWon ? "YOU" : "PEER";
+                                if (iWon) new HistoryManager(Gamedisplay.this).addWin("P2P Peer");
+                            } else if (isSinglePlayer) {
+                                iWon = (marker == 1);
+                                winnerName = iWon ? "YOU" : "BOT";
+                                new BotMlEngine(Gamedisplay.this).recordMatchResult(iWon, false);
+                                if (!iWon) {
+                                    currentHearts--;
+                                    updateHeartsUI(currentHearts);
+                                    if (currentHearts <= 0) {
+                                        showWinOverlay("TOTAL DEFEAT!", false);
+                                    }
+                                } else {
+                                    new HistoryManager(Gamedisplay.this).addWin("BOT");
                                 }
                             } else {
-                                new HistoryManager(Gamedisplay.this).addWin("BOT");
+                                iWon = true; // Local
+                                winnerName = (marker > 0 && marker <= playerNames.length) ? playerNames[marker-1] : "Player " + marker;
+                                if (marker > 0 && marker <= playerNames.length) {
+                                    new HistoryManager(Gamedisplay.this).addWin(playerNames[marker-1]);
+                                }
                             }
-                        } else {
-                            iWon = true; // Local
-                            if (marker > 0 && marker <= playerNames.length) {
-                                new HistoryManager(Gamedisplay.this).addWin(playerNames[marker-1]);
+
+                            resultStr = iWon ? "VICTORY" : "DEFEAT";
+                            if (currentHearts > 0 || isP2P || !isSinglePlayer) {
+                                showWinOverlay(iWon ? "VICTORY!" : "DEFEAT!", iWon);
+                            }
+                            if (iWon) {
+                                if (haptics != null) haptics.victory();
+                                triggerConfetti();
+                            } else {
+                                if (haptics != null) haptics.defeat();
                             }
                         }
-                        
-                        showWinOverlay(iWon ? "VICTORY!" : "DEFEAT!", iWon);
-                        if (iWon) {
-                            if (haptics != null) haptics.victory();
-                            triggerConfetti();
-                        } else {
-                            if (haptics != null) haptics.defeat();
-                        }
+
+                        String p1 = (playerNames != null && playerNames.length > 0) ? playerNames[0] : "Player 1";
+                        String p2 = (playerNames != null && playerNames.length > 1) ? playerNames[1] : "Player 2";
+                        new HistoryManager(Gamedisplay.this).addMatchRecord(
+                                isSinglePlayer,
+                                p1, p2, winnerName, resultStr, System.currentTimeMillis(),
+                                ticTacToeBoard.getGame().getGameBoard(),
+                                ticTacToeBoard.getGame().getWinType()
+                        );
                     }
 
                     @Override
                     public void onMoveMade(int row, int col) {
                         if (stepsTxt != null) stepsTxt.setText("Steps: " + ticTacToeBoard.getGame().getStepCount());
                         if (isP2P && ticTacToeBoard.getGame().isMyTurn()) {
-                            if (nearbyManager != null) {
+                            if (socketP2PManager != null) {
+                                socketP2PManager.sendMessage(row + "," + col + "," + System.currentTimeMillis());
+                            } else if (nearbyManager != null) {
                                 nearbyManager.sendMessage(row + "," + col + "," + System.currentTimeMillis());
                             }
                         }
@@ -242,6 +272,58 @@ public class Gamedisplay extends AppCompatActivity {
                 }
             }
         }.start();
+    }
+
+    private void setupSocketListener() {
+        if (socketP2PManager == null) return;
+        socketP2PManager.setListener(new SocketP2PManager.SocketP2PListener() {
+            @Override
+            public void onServerStarted(String qrPayload) {}
+
+            @Override
+            public void onTargetIdentified(String targetInfo) {}
+
+            @Override
+            public void onConnected(String peerName) {}
+
+            @Override
+            public void onDisconnected() {
+                runOnUiThread(() -> {
+                    android.widget.Toast.makeText(Gamedisplay.this, "Peer Disconnected", android.widget.Toast.LENGTH_SHORT).show();
+                    finish();
+                });
+            }
+
+            @Override
+            public void onMessageReceived(String message) {
+                runOnUiThread(() -> {
+                    if ("RESET".equals(message)) {
+                        resetLocalGame();
+                    } else {
+                        String[] parts = message.split(",");
+                        if (parts.length >= 2) {
+                            try {
+                                int r = Integer.parseInt(parts[0]);
+                                int c = Integer.parseInt(parts[1]);
+                                if (parts.length == 3 && pingTxt != null) {
+                                    long sentTime = Long.parseLong(parts[2]);
+                                    long latency = System.currentTimeMillis() - sentTime;
+                                    pingTxt.setText("Ping: " + latency + " ms");
+                                }
+                                if (ticTacToeBoard != null) {
+                                    ticTacToeBoard.getGame().updatePeerBoard(r, c);
+                                    ticTacToeBoard.invalidate();
+                                    ticTacToeBoard.getGame().winnerCheck();
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String error) {}
+        });
     }
 
     private void setupNearbyListener() {
@@ -299,8 +381,6 @@ public class Gamedisplay extends AppCompatActivity {
             winTxt.setText(text);
             winTxt.setTextColor(win ? 0xFF4CAF50 : 0xFFE91E63);
             winOverlay.setVisibility(View.VISIBLE);
-            winOverlay.setAlpha(0f);
-            winOverlay.animate().alpha(1f).setDuration(500).start();
         });
     }
 
@@ -311,8 +391,12 @@ public class Gamedisplay extends AppCompatActivity {
             if (ticTacToeBoard != null) ticTacToeBoard.getGame().resetGame();
         }
         resetLocalGame();
-        if (getIntent().getBooleanExtra("P2P_Mode", false) && nearbyManager != null) {
-            nearbyManager.sendMessage("RESET");
+        if (getIntent().getBooleanExtra("P2P_Mode", false)) {
+            if (socketP2PManager != null) {
+                socketP2PManager.sendMessage("RESET");
+            } else if (nearbyManager != null) {
+                nearbyManager.sendMessage("RESET");
+            }
         }
     }
 
@@ -328,7 +412,7 @@ public class Gamedisplay extends AppCompatActivity {
     }
 
     public void homeBtnClick(View view) {
-        if (!isGameOver) { 
+        if (!isGameOver) {
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Quit Game?")
                     .setMessage("Are you sure you want to quit?")

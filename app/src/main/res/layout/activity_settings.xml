@@ -2,33 +2,34 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main"
+    android:background="?android:attr/colorBackground"
     tools:context=".SettingsActivity">
 
-    <TextView
-        android:id="@+id/settingsTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:fontFamily="@font/lilita_one"
-        android:text="@string/settings"
-        android:textColor="@color/primary"
-        android:textSize="34sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:title="@string/settings"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+        app:titleTextColor="?attr/colorOnSurface"
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/settingsCard"
-        style="@style/Widget.Game.Card"
+        style="@style/Widget.Material3.CardView.Elevated"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="24dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/settingsTitle">
+        app:layout_constraintTop_toBottomOf="@+id/topAppBar">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -41,17 +42,15 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/player1_name_label"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary">
+                android:hint="@string/player1_name_label">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/player1NameEdit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/lilita_one"
+                    android:fontFamily="sans-serif-medium"
                     android:inputType="textPersonName"
-                    android:textColor="@color/black" />
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
@@ -59,10 +58,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:fontFamily="@font/lilita_one"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/bot_difficulty"
-                android:textColor="@color/primary"
-                android:textSize="18sp" />
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp" />
 
             <RadioGroup
                 android:id="@+id/difficultyGroup"
@@ -76,51 +75,57 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/easy" />
+                    android:fontFamily="sans-serif"
+                    android:text="@string/easy"
+                    android:textColor="?attr/colorOnSurface" />
 
                 <RadioButton
                     android:id="@+id/mediumBtn"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/medium" />
+                    android:fontFamily="sans-serif"
+                    android:text="@string/medium"
+                    android:textColor="?attr/colorOnSurface" />
 
                 <RadioButton
                     android:id="@+id/hardBtn"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/hard" />
+                    android:fontFamily="sans-serif"
+                    android:text="@string/hard"
+                    android:textColor="?attr/colorOnSurface" />
             </RadioGroup>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <Button
         android:id="@+id/saveBtn"
-        style="@style/Widget.Game.Button.Red"
+        style="@style/Widget.Material3.Button"
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="56dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="24dp"
         android:layout_marginEnd="24dp"
+        android:fontFamily="sans-serif-medium"
         android:text="@string/save"
-        android:textColor="@color/white"
-        android:textSize="18sp"
+        android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/settingsCard" />
 
     <Button
-        android:id="@+id/historyBtn"
-        style="@style/Widget.Game.Button.Blue"
+        android:id="@+id/cancelBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="56dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:layout_marginEnd="24dp"
-        android:text="@string/match_history"
-        android:textColor="@color/white"
-        android:textSize="18sp"
+        android:fontFamily="sans-serif-medium"
+        android:text="Back to Main Menu"
+        android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/saveBtn" />

@@ -1,9 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#FFFFFF</color>
-    <color name="primary_dark">#000000</color>
-    <color name="bg_main">#121212</color>
-    <color name="surface">#1E1E1E</color>
-    <color name="text_main">#FFFFFF</color>
-    <color name="text_secondary">#B0B0B0</color>
+    <!-- Material 3 Expressive Palette (Dark Mode) -->
+    <color name="md_theme_primary">#A8C7FF</color>
+    <color name="md_theme_onPrimary">#002E69</color>
+    <color name="md_theme_primaryContainer">#004394</color>
+    <color name="md_theme_onPrimaryContainer">#D8E2FF</color>
+
+    <color name="md_theme_secondary">#53DBCA</color>
+    <color name="md_theme_onSecondary">#003731</color>
+    <color name="md_theme_secondaryContainer">#005048</color>
+    <color name="md_theme_onSecondaryContainer">#74F8E5</color>
+
+    <color name="md_theme_tertiary">#DDA0DD</color>
+    <color name="md_theme_onTertiary">#3F2845</color>
+    <color name="md_theme_tertiaryContainer">#573E5D</color>
+    <color name="md_theme_onTertiaryContainer">#F8D8FF</color>
+
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+
+    <color name="md_theme_background">#111318</color>
+    <color name="md_theme_onBackground">#E2E2E9</color>
+    <color name="md_theme_surface">#1B1D22</color>
+    <color name="md_theme_onSurface">#E2E2E9</color>
+    <color name="md_theme_surfaceVariant">#44474F</color>
+    <color name="md_theme_onSurfaceVariant">#C4C6D0</color>
+    <color name="md_theme_outline">#8E9099</color>
+    <color name="md_theme_outlineVariant">#44474F</color>
+
+    <!-- Game Accent Colors -->
+    <color name="accent_red">#FF8A80</color>
+    <color name="accent_blue">#82B1FF</color>
+
+    <!-- Legacy / Utility Mappings -->
+    <color name="primary">#A8C7FF</color>
+    <color name="on_primary">#002E69</color>
+    <color name="primary_container">#004394</color>
+    <color name="on_primary_container">#D8E2FF</color>
+    <color name="secondary">#53DBCA</color>
+    <color name="on_secondary">#003731</color>
+    <color name="surface">#1B1D22</color>
+    <color name="on_surface">#E2E2E9</color>
+    <color name="surface_variant">#44474F</color>
+    <color name="on_surface_variant">#C4C6D0</color>
+    <color name="background">#111318</color>
+    <color name="on_background">#E2E2E9</color>
+    <color name="outline">#8E9099</color>
+    <color name="bg_main">#111318</color>
+    <color name="text_main">#E2E2E9</color>
+    <color name="text_secondary">#C4C6D0</color>
 </resources>

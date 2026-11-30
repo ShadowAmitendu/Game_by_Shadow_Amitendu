@@ -50,67 +50,107 @@ public class NearbyManager {
     }
 
     public void startAdvertising() {
-        AdvertisingOptions advertisingOptions = new AdvertisingOptions.Builder().setStrategy(STRATEGY).build();
-        connectionsClient.startAdvertising(localPlayerName, SERVICE_ID, connectionLifecycleCallback, advertisingOptions)
-                .addOnSuccessListener(unused -> Log.d(TAG, "Advertising started"))
-                .addOnFailureListener(e -> listener.onError("Advertising failed: " + e.getMessage()));
+        try {
+            connectionsClient.stopAdvertising();
+            AdvertisingOptions advertisingOptions = new AdvertisingOptions.Builder().setStrategy(STRATEGY).build();
+            connectionsClient.startAdvertising(localPlayerName, SERVICE_ID, connectionLifecycleCallback, advertisingOptions)
+                    .addOnSuccessListener(unused -> Log.d(TAG, "Advertising started successfully"))
+                    .addOnFailureListener(e -> {
+                        String msg = e.getMessage() != null ? e.getMessage() : "";
+                        Log.w(TAG, "Advertising status: " + msg);
+                    });
+        } catch (SecurityException e) {
+            Log.e(TAG, "SecurityException in startAdvertising", e);
+            if (listener != null) listener.onError("Permissions required for hosting");
+        } catch (Exception e) {
+            Log.e(TAG, "Exception in startAdvertising", e);
+        }
     }
 
     public void startDiscovery() {
-        DiscoveryOptions discoveryOptions = new DiscoveryOptions.Builder().setStrategy(STRATEGY).build();
-        connectionsClient.startDiscovery(SERVICE_ID, endpointDiscoveryCallback, discoveryOptions)
-                .addOnSuccessListener(unused -> Log.d(TAG, "Discovery started"))
-                .addOnFailureListener(e -> listener.onError("Discovery failed: " + e.getMessage()));
+        try {
+            connectionsClient.stopDiscovery();
+            DiscoveryOptions discoveryOptions = new DiscoveryOptions.Builder().setStrategy(STRATEGY).build();
+            connectionsClient.startDiscovery(SERVICE_ID, endpointDiscoveryCallback, discoveryOptions)
+                    .addOnSuccessListener(unused -> Log.d(TAG, "Discovery started successfully"))
+                    .addOnFailureListener(e -> {
+                        String msg = e.getMessage() != null ? e.getMessage() : "";
+                        Log.w(TAG, "Discovery status: " + msg);
+                    });
+        } catch (SecurityException e) {
+            Log.e(TAG, "SecurityException in startDiscovery", e);
+            if (listener != null) listener.onError("Permissions required for searching");
+        } catch (Exception e) {
+            Log.e(TAG, "Exception in startDiscovery", e);
+        }
     }
 
     public void stopAll() {
-        connectionsClient.stopAdvertising();
-        connectionsClient.stopDiscovery();
-        connectionsClient.stopAllEndpoints();
+        try {
+            connectionsClient.stopAdvertising();
+            connectionsClient.stopDiscovery();
+            connectionsClient.stopAllEndpoints();
+        } catch (Exception e) {
+            Log.e(TAG, "Error in stopAll", e);
+        }
         remoteEndpointId = null;
     }
 
     public void sendMessage(String message) {
         if (remoteEndpointId != null) {
-            connectionsClient.sendPayload(remoteEndpointId, Payload.fromBytes(message.getBytes(StandardCharsets.UTF_8)));
+            try {
+                connectionsClient.sendPayload(remoteEndpointId, Payload.fromBytes(message.getBytes(StandardCharsets.UTF_8)));
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to send message", e);
+            }
         }
     }
 
     public void requestConnection(String endpointId) {
-        connectionsClient.requestConnection(localPlayerName, endpointId, connectionLifecycleCallback)
-                .addOnFailureListener(e -> listener.onError("Request failed: " + e.getMessage()));
+        try {
+            connectionsClient.requestConnection(localPlayerName, endpointId, connectionLifecycleCallback)
+                    .addOnFailureListener(e -> {
+                        Log.w(TAG, "Connection request status: " + e.getMessage());
+                    });
+        } catch (SecurityException e) {
+            Log.e(TAG, "SecurityException in requestConnection", e);
+            if (listener != null) listener.onError("Permissions required to connect");
+        } catch (Exception e) {
+            Log.e(TAG, "Exception in requestConnection", e);
+        }
     }
 
     private final ConnectionLifecycleCallback connectionLifecycleCallback = new ConnectionLifecycleCallback() {
         @Override
         public void onConnectionInitiated(@NonNull String endpointId, @NonNull ConnectionInfo connectionInfo) {
-            // Automatically accept the connection
-            connectionsClient.acceptConnection(endpointId, payloadCallback);
+            try {
+                connectionsClient.acceptConnection(endpointId, payloadCallback);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to accept connection", e);
+            }
         }
 
         @Override
         public void onConnectionResult(@NonNull String endpointId, @NonNull ConnectionResolution result) {
             if (result.getStatus().isSuccess()) {
                 remoteEndpointId = endpointId;
-                connectionsClient.stopAdvertising();
-                connectionsClient.stopDiscovery();
-                listener.onConnected(endpointId);
+                if (listener != null) listener.onConnected(endpointId);
             } else {
-                listener.onError("Connection failed");
+                if (listener != null) listener.onError("Connection failed");
             }
         }
 
         @Override
         public void onDisconnected(@NonNull String endpointId) {
             remoteEndpointId = null;
-            listener.onDisconnected();
+            if (listener != null) listener.onDisconnected();
         }
     };
 
     private final EndpointDiscoveryCallback endpointDiscoveryCallback = new EndpointDiscoveryCallback() {
         @Override
         public void onEndpointFound(@NonNull String endpointId, @NonNull DiscoveredEndpointInfo info) {
-            listener.onEndpointFound(endpointId, info.getEndpointName());
+            if (listener != null) listener.onEndpointFound(endpointId, info.getEndpointName());
         }
 
         @Override
@@ -124,13 +164,13 @@ public class NearbyManager {
         public void onPayloadReceived(@NonNull String endpointId, @NonNull Payload payload) {
             if (payload.getType() == Payload.Type.BYTES) {
                 String message = new String(payload.asBytes(), StandardCharsets.UTF_8);
-                listener.onMessageReceived(message);
+                if (listener != null) listener.onMessageReceived(message);
             }
         }
 
         @Override
         public void onPayloadTransferUpdate(@NonNull String endpointId, @NonNull PayloadTransferUpdate update) {
-            // Can be used for progress bars
+            // Progress updates
         }
     };
 }
