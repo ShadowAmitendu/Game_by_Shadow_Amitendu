@@ -17,12 +17,16 @@ public class GameLogic {
     private TextView playerTurn;
     private TextView scoreDisplay;
     private int player = 1;
+    private int localMarker = 1;
+    private int aiMarker = 2;
+    private int startingMarker = 1;
     private int score1 = 0;
     private int score2 = 0;
     private boolean isSinglePlayer = false;
     private boolean isP2P = false;
     private boolean isHost = false;
     private boolean myTurn = true;
+    private boolean forceGameEnded = false;
 
     // Advanced Features
     private int hearts = 5;
@@ -55,6 +59,9 @@ public class GameLogic {
         if (row < 1 || row > 3 || col < 1 || col > 3) {
             throw new IllegalArgumentException("Row and Column must be between 1 and 3");
         }
+        if (isGameOver()) {
+            return false;
+        }
 
         if (gameBoard[row - 1][col - 1] == 0) {
             // Check if it's currently our turn in P2P mode
@@ -83,15 +90,38 @@ public class GameLogic {
         }
     }
 
-    // New method specifically for P2P move receiving
-    public void updatePeerBoard(int row, int col) {
+    // Validated P2P move receiving
+    public boolean updatePeerBoard(int row, int col) {
+        if (row < 1 || row > 3 || col < 1 || col > 3) return false;
+        if (!isP2P || myTurn || isGameOver()) return false;
+        if (gameBoard[row - 1][col - 1] != 0) return false;
+
         // Place the peer's marker (which is the current turn's player)
         gameBoard[row - 1][col - 1] = player;
-        
+        stepCount++;
+
         // Advance turn locally to match
         advanceTurn();
-        
+
         myTurn = true; // Now it's the local player's turn
+        return true;
+    }
+
+    public void forceTimeoutWin(int winnerMarker) {
+        if (isGameOver()) return;
+        forceGameEnded = true;
+        myTurn = false;
+        if (winnerMarker == 1) score1++;
+        else if (winnerMarker == 2) score2++;
+        updateScoreDisplay();
+        if (gameListener != null) {
+            gameListener.onWinnerFound(winnerMarker);
+        }
+    }
+
+    public void lockBoard() {
+        forceGameEnded = true;
+        myTurn = false;
     }
 
     public void advanceTurn() {
@@ -150,6 +180,9 @@ public class GameLogic {
             else score2++;
             updateScoreDisplay();
 
+            if (isP2P) {
+                myTurn = false;
+            }
             if (gameListener != null) {
                 gameListener.onWinnerFound(marker);
             }
@@ -159,6 +192,9 @@ public class GameLogic {
         // Check if board is full (Tie)
         if (isBoardFull()) {
             winType = new int[]{-1, -1, -1};
+            if (isP2P) {
+                myTurn = false;
+            }
             if (gameListener != null) {
                 gameListener.onWinnerFound(0); // 0 for Tie
             }
@@ -171,13 +207,41 @@ public class GameLogic {
     public void setP2P(boolean p2p, boolean host) {
         isP2P = p2p;
         isHost = host;
+        localMarker = host ? 1 : 2;
+        aiMarker = (localMarker == 1) ? 2 : 1;
+        startingMarker = 1;
+        player = startingMarker;
         if (isP2P) {
-            myTurn = host;
+            myTurn = (startingMarker == localMarker);
         } else {
             myTurn = true; // Always true for same-device multiplayer
         }
-        player = 1; 
         updateTurnDisplay();
+    }
+
+    public void configureMatchRoles(int localMarker, int startingMarker) {
+        this.localMarker = (localMarker == 2) ? 2 : 1;
+        this.aiMarker = (this.localMarker == 1) ? 2 : 1;
+        this.startingMarker = (startingMarker == 2) ? 2 : 1;
+        this.player = this.startingMarker;
+        if (isP2P) {
+            this.myTurn = (this.startingMarker == this.localMarker);
+        } else {
+            this.myTurn = true;
+        }
+        updateTurnDisplay();
+    }
+
+    public int getLocalMarker() {
+        return localMarker;
+    }
+
+    public int getAiMarker() {
+        return aiMarker;
+    }
+
+    public int getStartingMarker() {
+        return startingMarker;
     }
 
     public void setMyTurn(boolean myTurn) {
@@ -251,7 +315,7 @@ public class GameLogic {
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
                 if (gameBoard[r][c] == 0) {
-                    gameBoard[r][c] = 2; // AI is always player 2
+                    gameBoard[r][c] = aiMarker;
                     int score = minimax(gameBoard, 0, false);
                     gameBoard[r][c] = 0;
                     if (score > bestScore) {
@@ -267,7 +331,7 @@ public class GameLogic {
     private int minimax(int[][] board, int depth, boolean isMaximizing) {
         int result = checkMiniWinner();
         if (result != -1) {
-            return result == 2 ? 10 - depth : depth - 10;
+            return result == aiMarker ? 10 - depth : depth - 10;
         }
         if (isBoardFull()) return 0;
 
@@ -276,7 +340,7 @@ public class GameLogic {
             for (int r = 0; r < 3; r++) {
                 for (int c = 0; c < 3; c++) {
                     if (board[r][c] == 0) {
-                        board[r][c] = 2;
+                        board[r][c] = aiMarker;
                         int score = minimax(board, depth + 1, false);
                         board[r][c] = 0;
                         bestScore = Math.max(score, bestScore);
@@ -289,7 +353,7 @@ public class GameLogic {
             for (int r = 0; r < 3; r++) {
                 for (int c = 0; c < 3; c++) {
                     if (board[r][c] == 0) {
-                        board[r][c] = 1;
+                        board[r][c] = localMarker;
                         int score = minimax(board, depth + 1, true);
                         board[r][c] = 0;
                         bestScore = Math.min(score, bestScore);
@@ -340,9 +404,10 @@ public class GameLogic {
 
     public void resetGame() {
         resetBoard();
-        player = 1;
+        player = startingMarker;
         winType = new int[]{-1, -1, -1};
-        myTurn = isP2P ? isHost : true;
+        forceGameEnded = false;
+        myTurn = isP2P ? (startingMarker == localMarker) : true;
 
         if (playAgainBTN != null) playAgainBTN.setVisibility(View.GONE);
         if (homeBTN != null) homeBTN.setVisibility(View.GONE);
@@ -388,6 +453,7 @@ public class GameLogic {
     }
 
     public boolean isGameOver() {
+        if (forceGameEnded) return true;
         if (getWinType()[2] != -1) return true;
         return isBoardFull();
     }

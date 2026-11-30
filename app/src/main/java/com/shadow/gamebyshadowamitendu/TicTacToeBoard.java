@@ -29,6 +29,7 @@ public class TicTacToeBoard extends View {
     private int lastRow = -1;
     private int lastCol = -1;
     private float markerScale = 1.0f;
+    private final Runnable cpuRunnable = this::cpuMove;
 
     public TicTacToeBoard(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -79,8 +80,8 @@ public class TicTacToeBoard extends View {
             int row = (cellSize > 0) ? (int) (y / cellSize) : 0;
             int col = (cellSize > 0) ? (int) (x / cellSize) : 0;
 
-            // Block board if it's CPU's turn or P2P turn
-            if ((game.isSinglePlayer() && game.getPlayer() == 2) || (!game.isMyTurn())) {
+            // Block board if game ended, CPU's turn, or peer's P2P turn
+            if (game.isGameOver() || winningLine || (game.isSinglePlayer() && game.getPlayer() == game.getAiMarker()) || (!game.isMyTurn())) {
                 return false;
             }
 
@@ -97,8 +98,8 @@ public class TicTacToeBoard extends View {
                         invalidate();
                     } else {
                         // If single player and it's now CPU's turn (player is already advanced in updateGameBoard)
-                        if (game.isSinglePlayer() && game.getPlayer() == 2) {
-                            postDelayed(this::cpuMove, 600);
+                        if (game.isSinglePlayer() && game.getPlayer() == game.getAiMarker()) {
+                            postDelayed(cpuRunnable, 600);
                         }
                     }
                 }
@@ -137,10 +138,30 @@ public class TicTacToeBoard extends View {
                     winningLine = true;
                 }
                 invalidate();
-            } else {
-                game.setPlayer(1);
             }
         }
+    }
+
+    public void triggerCpuMoveIfNeeded() {
+        if (game.isSinglePlayer() && !game.isGameOver() && game.getPlayer() == game.getAiMarker()) {
+            removeCallbacks(cpuRunnable);
+            postDelayed(cpuRunnable, 600);
+        }
+    }
+
+    public boolean applyPeerMove(int row, int col) {
+        if (winningLine || !game.updatePeerBoard(row, col)) {
+            return false;
+        }
+        haptics.tick();
+        animateMarker(row - 1, col - 1);
+        if (game.winnerCheck()) {
+            if (game.getWinType()[2] != -1) {
+                winningLine = true;
+            }
+        }
+        invalidate();
+        return true;
     }
 
     public GameLogic getGame() {
@@ -238,8 +259,12 @@ public class TicTacToeBoard extends View {
     }
 
     public void resetGame() {
+        removeCallbacks(cpuRunnable);
         game.resetGame();
         winningLine = false;
+        lastRow = -1;
+        lastCol = -1;
+        markerScale = 1.0f;
         invalidate(); // Redraw the board
     }
 

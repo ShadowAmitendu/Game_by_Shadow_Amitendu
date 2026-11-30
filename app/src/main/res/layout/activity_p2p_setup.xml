@@ -107,9 +107,9 @@
         android:layout_marginTop="12dp"
         android:layout_marginEnd="24dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Tournament Match Board"
+        android:text="Tournament Mode (3-4 Players)"
         android:textSize="14sp"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/p2pActions" />
